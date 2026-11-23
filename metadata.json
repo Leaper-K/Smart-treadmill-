@@ -1,0 +1,6 @@
+{
+  "name": "XV9 Smart Bridge",
+  "description": "Engineering workbench, interactive MitM UART & BLE FTMS simulator, wiring schematic, protocol analyzer, and ESP32 firmware generator for the Everlast XV9 Treadmill Smart Upgrade.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
