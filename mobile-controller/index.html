@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Everlast XV9 Controller</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1e1e24;
+      --border: #27272f;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.16);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-connect {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-connect.connected {
+      border-color: var(--green);
+      background: var(--green-dim);
+      color: #86efac;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .btn-connect.connected .dot {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    /* Alert Banner */
+    .banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+    .banner.show { display: block; }
+    .banner.error {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+    .banner.warn {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+    .banner.info {
+      background: var(--sky-dim);
+      border-color: var(--sky);
+      color: #7dd3fc;
+    }
+
+    /* Telemetry Display (Replaces Broken XV9 Console Screen) */
+    .hud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .speed-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .speed-val {
+      font-size: 72px;
+      line-height: 0.95;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .speed-unit {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .target-pill {
+      text-align: center;
+      font-size: 12px;
+      color: var(--sky);
+      font-weight: 600;
+      min-height: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Control Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .step-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    button.ctrl {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button.ctrl:active:not(:disabled) {
+      transform: scale(0.95);
+      background: #2b2b34;
+    }
+
+    button.ctrl:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-step {
+      height: 54px;
+      font-size: 18px;
+    }
+
+    .btn-step.plus {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .btn-step.inc-plus {
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .btn-preset {
+      height: 42px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-preset.active {
+      background: var(--sky-dim);
+      border-color: var(--sky);
+      color: #e0f2fe;
+    }
+
+    .btn-preset.inc-active {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    /* Bottom Start / Stop Bar */
+    .action-bar {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn-start {
+      height: 68px;
+      border-radius: 18px;
+      border: 2px solid var(--green);
+      background: var(--green-dim);
+      color: #bbf7d0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .btn-start:active:not(:disabled) { transform: scale(0.97); }
+    .btn-start:disabled { opacity: 0.35; }
+
+    .btn-stop {
+      height: 68px;
+      border-radius: 18px;
+      border: 2px solid var(--red);
+      background: var(--red);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
+    }
+    .btn-stop:active:not(:disabled) { transform: scale(0.97); background: #dc2626; }
+    .btn-stop:disabled { opacity: 0.35; box-shadow: none; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 2px 0;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-title">EVERLAST XV9</span>
+        <span class="brand-sub" id="subtitle">BLE FTMS Controller</span>
+      </div>
+      <button id="btnConnect" class="btn-connect">
+        <span class="dot"></span>
+        <span id="connectLabel">Connect</span>
+      </button>
+    </div>
+
+    <!-- Alert Banner -->
+    <div id="banner" class="banner"></div>
+
+    <!-- Live HUD -->
+    <div class="hud">
+      <div class="speed-hero">
+        <span id="dispSpeed" class="speed-val">0.0</span>
+        <span class="speed-unit">km/h</span>
+      </div>
+      <div id="targetHint" class="target-pill"></div>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Incline</div>
+          <div id="dispIncline" class="stat-val">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pace</div>
+          <div id="dispPace" class="stat-val">--:--</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Dist (km)</div>
+          <div id="dispDist" class="stat-val">0.00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Time</div>
+          <div id="dispTime" class="stat-val">00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speed Controls -->
+    <div class="card">
+      <div class="card-hdr">
+        <span>Speed (1.0 – 16.0 km/h)</span>
+        <span id="spdTargetBadge" style="color: var(--sky);"></span>
+      </div>
+      <div class="step-row">
+        <button class="ctrl btn-step" data-spd-delta="-0.5">-0.5</button>
+        <button class="ctrl btn-step" data-spd-delta="-0.1">-0.1</button>
+        <button class="ctrl btn-step plus" data-spd-delta="0.1">+0.1</button>
+        <button class="ctrl btn-step plus" data-spd-delta="0.5">+0.5</button>
+      </div>
+      <div class="preset-row">
+        <button class="ctrl btn-preset" data-spd-set="2">2</button>
+        <button class="ctrl btn-preset" data-spd-set="4">4</button>
+        <button class="ctrl btn-preset" data-spd-set="6">6</button>
+        <button class="ctrl btn-preset" data-spd-set="9">9</button>
+        <button class="ctrl btn-preset" data-spd-set="12">12</button>
+      </div>
+    </div>
+
+    <!-- Incline Controls -->
+    <div class="card">
+      <div class="card-hdr">
+        <span>Incline (Level 0 – 12)</span>
+        <span id="incTargetBadge" style="color: var(--amber);"></span>
+      </div>
+      <div class="step-row-2">
+        <button class="ctrl btn-step" data-inc-delta="-1">− 1</button>
+        <button class="ctrl btn-step inc-plus" data-inc-delta="1">+ 1</button>
+      </div>
+      <div class="preset-row">
+        <button class="ctrl btn-preset" data-inc-set="0">0</button>
+        <button class="ctrl btn-preset" data-inc-set="3">3</button>
+        <button class="ctrl btn-preset" data-inc-set="6">6</button>
+        <button class="ctrl btn-preset" data-inc-set="9">9</button>
+        <button class="ctrl btn-preset" data-inc-set="12">12</button>
+      </div>
+    </div>
+
+    <!-- Start / Stop -->
+    <div class="action-bar">
+      <button id="btnStart" class="btn-start" disabled>START</button>
+      <button id="btnStop" class="btn-stop" disabled>STOP</button>
+    </div>
+
+    <div class="footer">
+      <button id="btnReset" class="link-btn" disabled>Reset Distance &amp; Time</button>
+      <span id="wakeStatus">Screen Wake Lock: Off</span>
+    </div>
+  </div>
+
+  <script>
+    // Bluetooth SIG FTMS UUIDs matching firmware/xv9-bridge/src/main.cpp
+    const UUID_FTMS_SERVICE   = 0x1826;
+    const UUID_TREADMILL_DATA = 0x2ACD;
+    const UUID_CONTROL_POINT  = 0x2AD9;
+    const UUID_FTMS_STATUS    = 0x2ADA;
+
+    const MIN_SPEED = 1.0;
+    const MAX_SPEED = 16.0;
+    const MIN_INC   = 0;
+    const MAX_INC   = 12;
+
+    let device = null;
+    let server = null;
+    let ctrlChar = null;
+    let dataChar = null;
+    let statusChar = null;
+    let wakeLock = null;
+
+    // Live telemetry from ESP32-S3
+    const state = {
+      connected: false,
+      actualSpeed: 0.0,
+      actualIncline: 0,
+      targetSpeed: 0.0,
+      targetIncline: 0,
+      distanceM: 0,
+      elapsedSec: 0,
+      running: false,
+    };
+
+    // Serialized BLE GATT write queue (prevents Android "GATT operation in progress" errors)
+    let writeInFlight = false;
+    const pendingQueue = [];
+
+    const $ = (id) => document.getElementById(id);
+    const btnConnect = $('btnConnect');
+    const connectLabel = $('connectLabel');
+    const subtitle = $('subtitle');
+    const banner = $('banner');
+    const dispSpeed = $('dispSpeed');
+    const dispIncline = $('dispIncline');
+    const dispPace = $('dispPace');
+    const dispDist = $('dispDist');
+    const dispTime = $('dispTime');
+    const targetHint = $('targetHint');
+    const spdTargetBadge = $('spdTargetBadge');
+    const incTargetBadge = $('incTargetBadge');
+    const btnStart = $('btnStart');
+    const btnStop = $('btnStop');
+    const btnReset = $('btnReset');
+    const wakeStatus = $('wakeStatus');
+
+    function buzz(ms = 15) {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    let bannerTimer = null;
+    function showBanner(msg, type = 'info', autoHideMs = 0) {
+      clearTimeout(bannerTimer);
+      if (!msg) {
+        banner.className = 'banner';
+        banner.textContent = '';
+        return;
+      }
+      banner.className = `banner show ${type}`;
+      banner.textContent = msg;
+      if (autoHideMs > 0) {
+        bannerTimer = setTimeout(() => showBanner(''), autoHideMs);
+      }
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeStatus.textContent = 'Screen Wake Lock: On';
+        wakeLock.addEventListener('release', () => {
+          wakeStatus.textContent = 'Screen Wake Lock: Off';
+        });
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.connected) {
+        requestWakeLock();
+      }
+    });
+
+    function formatPace(kmh) {
+      if (kmh < 0.5) return '--:--';
+      const minPerKm = 60 / kmh;
+      const mins = Math.floor(minPerKm);
+      const secs = Math.round((minPerKm - mins) * 60);
+      if (secs === 60) return `${mins + 1}:00`;
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateUI() {
+      const en = state.connected;
+      btnConnect.classList.toggle('connected', en);
+      connectLabel.textContent = en ? 'Connected' : 'Connect';
+      subtitle.textContent = en ? (device?.name || 'Everlast-XV9-FTMS') : 'Tap Connect to pair';
+
+      dispSpeed.textContent = state.actualSpeed.toFixed(1);
+      dispIncline.textContent = String(state.actualIncline);
+      dispPace.textContent = formatPace(state.actualSpeed);
+      dispDist.textContent = (state.distanceM / 1000).toFixed(2);
+      dispTime.textContent = formatTime(state.elapsedSec);
+
+      const diffSpd = Math.abs(state.targetSpeed - state.actualSpeed);
+      if (en && diffSpd >= 0.05) {
+        targetHint.textContent = `Ramping to ${state.targetSpeed.toFixed(1)} km/h...`;
+      } else {
+        targetHint.textContent = '';
+      }
+
+      spdTargetBadge.textContent = en && state.targetSpeed > 0 ? `Target: ${state.targetSpeed.toFixed(1)}` : '';
+      incTargetBadge.textContent = en ? `Level ${state.targetIncline}` : '';
+
+      document.querySelectorAll('button.ctrl').forEach(b => b.disabled = !en);
+      btnStart.disabled = !en;
+      btnStop.disabled = !en;
+      btnReset.disabled = !en || state.actualSpeed > 0.05;
+
+      // Highlight active presets
+      document.querySelectorAll('[data-spd-set]').forEach(b => {
+        const v = parseFloat(b.dataset.spdSet);
+        b.classList.toggle('active', en && Math.abs(state.targetSpeed - v) < 0.05);
+      });
+      document.querySelectorAll('[data-inc-set]').forEach(b => {
+        const v = parseInt(b.dataset.incSet, 10);
+        b.classList.toggle('inc-active', en && state.targetIncline === v);
+      });
+    }
+
+    function enqueueWrite(bytes, coalesceOp = null) {
+      if (!ctrlChar || !state.connected) return;
+      if (coalesceOp !== null) {
+        const idx = pendingQueue.findIndex(item => item.coalesceOp === coalesceOp);
+        if (idx >= 0) pendingQueue.splice(idx, 1);
+      }
+      pendingQueue.push({ bytes: new Uint8Array(bytes), coalesceOp });
+      drainQueue();
+    }
+
+    async function drainQueue() {
+      if (writeInFlight || pendingQueue.length === 0 || !ctrlChar) return;
+      writeInFlight = true;
+      const item = pendingQueue.shift();
+      try {
+        await ctrlChar.writeValue(item.bytes);
+      } catch (err) {
+        console.error('BLE write error:', err);
+        showBanner(`Command failed: ${err.message}`, 'warn', 3000);
+      } finally {
+        writeInFlight = false;
+        if (pendingQueue.length > 0) drainQueue();
+      }
+    }
+
+    function sendRequestControl() {
+      enqueueWrite([0x00]);
+    }
+
+    function sendTargetSpeed(kmh) {
+      const clamped = Math.round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, kmh)) * 10) / 10;
+      state.targetSpeed = clamped;
+      const raw = Math.round(clamped * 100); // 0.01 km/h uint16 LE
+      enqueueWrite([0x02, raw & 0xFF, (raw >> 8) & 0xFF], 0x02);
+      updateUI();
+    }
+
+    function sendTargetIncline(lvl) {
+      const clamped = Math.round(Math.min(MAX_INC, Math.max(MIN_INC, lvl)));
+      state.targetIncline = clamped;
+      const raw = clamped * 10; // 0.1 % sint16 LE
+      enqueueWrite([0x03, raw & 0xFF, (raw >> 8) & 0xFF], 0x03);
+      updateUI();
+    }
+
+    function sendStart() {
+      buzz(25);
+      if (state.targetSpeed < MIN_SPEED) state.targetSpeed = MIN_SPEED;
+      enqueueWrite([0x07]);
+      updateUI();
+    }
+
+    function sendStop() {
+      buzz(45);
+      state.targetSpeed = 0.0;
+      state.targetIncline = 0;
+      pendingQueue.length = 0; // Immediate priority
+      enqueueWrite([0x08]);
+      updateUI();
+    }
+
+    function sendReset() {
+      buzz(20);
+      state.distanceM = 0;
+      state.elapsedSec = 0;
+      enqueueWrite([0x01]);
+      updateUI();
+    }
+
+    function onTreadmillData(event) {
+      const dv = event.target.value;
+      if (dv.byteLength < 13) return;
+      // Matches firmware/xv9-bridge/src/main.cpp publishTreadmillData()
+      const spdRaw  = dv.getUint16(2, true);
+      const distM   = dv.getUint8(4) | (dv.getUint8(5) << 8) | (dv.getUint8(6) << 16);
+      const incRaw  = dv.getInt16(7, true);
+      const elapSec = dv.getUint16(11, true);
+
+      state.actualSpeed = spdRaw / 100.0;
+      state.actualIncline = Math.round(incRaw / 10.0);
+      state.distanceM = distM;
+      state.elapsedSec = elapSec;
+      state.running = state.actualSpeed > 0.05;
+
+      // Keep target synced when idle or externally changed
+      if (!state.running && state.targetSpeed === 0) {
+        state.targetIncline = state.actualIncline;
+      }
+      updateUI();
+    }
+
+    function onFtmsStatus(event) {
+      const dv = event.target.value;
+      if (dv.byteLength < 1) return;
+      const code = dv.getUint8(0);
+      if (code === 0x03) {
+        buzz(100);
+        state.targetSpeed = 0;
+        state.targetIncline = 0;
+        showBanner('SAFETY KEY PULLED — Reinsert magnetic key to resume', 'error');
+      } else if (code === 0x05) {
+        buzz(40);
+        showBanner('Physical Console button pressed — BLE paused for 5s', 'warn', 5000);
+      } else if (code === 0x04) {
+        showBanner('', 'info');
+      } else if (code === 0x02) {
+        state.targetSpeed = 0;
+        state.targetIncline = 0;
+      }
+      updateUI();
+    }
+
+    function onControlPointIndication(event) {
+      const dv = event.target.value;
+      if (dv.byteLength >= 3 && dv.getUint8(0) === 0x80) {
+        const reqOp = dv.getUint8(1);
+        const resCode = dv.getUint8(2);
+        if (resCode === 0x04 && (reqOp === 0x02 || reqOp === 0x03 || reqOp === 0x07)) {
+          showBanner('Rejected — check Safety Key or Console override cooldown', 'warn', 3500);
+        }
+      }
+    }
+
+    async function connectBle() {
+      if (!navigator.bluetooth) {
+        showBanner('Web Bluetooth not available. Open in Chrome on Android over HTTPS or localhost.', 'error');
+        return;
+      }
+      if (state.connected && device?.gatt?.connected) {
+        device.gatt.disconnect();
+        return;
+      }
+      try {
+        showBanner('Scanning for Everlast-XV9-FTMS...', 'info');
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [UUID_FTMS_SERVICE] }],
+          optionalServices: [UUID_FTMS_SERVICE]
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+          state.connected = false;
+          state.actualSpeed = 0;
+          state.targetSpeed = 0;
+          pendingQueue.length = 0;
+          showBanner('Disconnected from treadmill', 'warn', 4000);
+          updateUI();
+        });
+
+        server = await device.gatt.connect();
+        const service = await server.getPrimaryService(UUID_FTMS_SERVICE);
+
+        dataChar = await service.getCharacteristic(UUID_TREADMILL_DATA);
+        await dataChar.startNotifications();
+        dataChar.addEventListener('characteristicvaluechanged', onTreadmillData);
+
+        ctrlChar = await service.getCharacteristic(UUID_CONTROL_POINT);
+        try {
+          await ctrlChar.startNotifications();
+          ctrlChar.addEventListener('characteristicvaluechanged', onControlPointIndication);
+        } catch (_) {}
+
+        try {
+          statusChar = await service.getCharacteristic(UUID_FTMS_STATUS);
+          await statusChar.startNotifications();
+          statusChar.addEventListener('characteristicvaluechanged', onFtmsStatus);
+        } catch (_) {}
+
+        state.connected = true;
+        sendRequestControl();
+        requestWakeLock();
+        showBanner('Connected to Everlast XV9', 'info', 2500);
+        updateUI();
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          showBanner(`BLE Error: ${err.message}`, 'error', 5000);
+        } else {
+          showBanner('');
+        }
+      }
+    }
+
+    // Wire up buttons
+    btnConnect.addEventListener('click', connectBle);
+    btnStart.addEventListener('click', sendStart);
+    btnStop.addEventListener('click', sendStop);
+    btnReset.addEventListener('click', sendReset);
+
+    document.querySelectorAll('[data-spd-delta]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        buzz(15);
+        const delta = parseFloat(btn.dataset.spdDelta);
+        const base = state.targetSpeed >= MIN_SPEED ? state.targetSpeed : Math.max(MIN_SPEED, state.actualSpeed);
+        sendTargetSpeed(base + delta);
+      });
+    });
+
+    document.querySelectorAll('[data-spd-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        buzz(20);
+        sendTargetSpeed(parseFloat(btn.dataset.spdSet));
+      });
+    });
+
+    document.querySelectorAll('[data-inc-delta]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        buzz(15);
+        const delta = parseInt(btn.dataset.incDelta, 10);
+        sendTargetIncline(state.targetIncline + delta);
+      });
+    });
+
+    document.querySelectorAll('[data-inc-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        buzz(20);
+        sendTargetIncline(parseInt(btn.dataset.incSet, 10));
+      });
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Everlast XV9 Controller",
+  "short_name": "XV9 Control",
+  "description": "BLE FTMS Controller for Everlast XV9 Treadmill",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2309090b'/%3E%3Cpath d='M36 126h120M52 106l24-38 22 24 18-30 24 44' stroke='%2322c55e' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
