@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 10px; bottom: 10px; color: #fff; font: 14px sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="ui"></div>
+<script src="scenes.js"></script>
+<script>
+  // Preview mode: open scene.html?preview in a browser to watch with a timeline.json from build.
+  if (location.search.includes('preview')) {
+    fetch('timeline.json').then(r => r.json()).then(tl => {
+      window.setup(tl);
+      const c = document.getElementById('c');
+      c.style.width = '100vw'; c.style.height = 'auto';
+      const t0 = performance.now();
+      const audio = new Audio('out/narration.wav'); audio.play().catch(() => {});
+      (function loop() {
+        const t = (performance.now() - t0) / 1000;
+        window.renderAt(t % tl.total);
+        document.getElementById('ui').textContent = t.toFixed(1) + 's';
+        requestAnimationFrame(loop);
+      })();
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "title": "Smart Treadmill: Everlast XV9 to Bluetooth FTMS",
+  "voice": "en-gb-training-1",
+  "style": "confident, enthusiastic, clear British English YouTube tech explainer narrator, natural pace",
+  "padAfterSec": 0.7,
+  "scenes": [
+    {
+      "id": "intro",
+      "text": "This is an Everlast XV9 treadmill. A strong motor and a motorised incline, but zero smart features. So I gave it a brain, and turned it into a Bluetooth smart treadmill that training apps can control."
+    },
+    {
+      "id": "harness",
+      "text": "The console talks to the motor controller through a single four-pin cable. Red is twelve volts, black is ground, white carries commands down to the motor, and green carries a heartbeat back up."
+    },
+    {
+      "id": "scope",
+      "text": "First, I needed to see what was on those wires. A cheap yellow display ESP32, turned into a mini oscilloscope, showed the white line idles high at about three point eight volts. And it was not normal serial data."
+    },
+    {
+      "id": "decode",
+      "text": "An Arduino Uno timed every edge to the microsecond, and with AI helping analyse the captures, we cracked it. Ten times a second, the console sends a sixteen-bit pulse-distance frame. A short gap is a one. A long gap is a zero. Two bytes: a register, and a value."
+    },
+    {
+      "id": "registers",
+      "text": "Register F1 is speed, in tenths of a kilometre per hour. Register F2 is the incline level, from zero to twelve. And the motor board answers with a steady heartbeat pulse, about a millisecond long, ten times a second."
+    },
+    {
+      "id": "bridge",
+      "text": "With the protocol decoded, an ESP32-S3 goes in the middle. The white wire is cut. The console side feeds GPIO four through a voltage divider, and GPIO five drives the motor through a five-volt buffer. A buck converter steps the twelve volts down to five, to power it all."
+    },
+    {
+      "id": "passthrough",
+      "text": "When nobody is using Bluetooth, the ESP32 simply mirrors every console pulse to the motor in under a microsecond. The treadmill behaves exactly like stock. No error beeps."
+    },
+    {
+      "id": "ble",
+      "text": "But connect over Bluetooth, and the bridge becomes a standard fitness machine. The phone asks for ten kilometres per hour. The ESP32 rewrites the speed frames on the fly, and ramps the belt up smoothly, just like the factory console."
+    },
+    {
+      "id": "safety",
+      "text": "Safety stays in charge. The bridge only sends a motor frame when it receives a real console frame. Pull the magnetic safety key, the console goes quiet, and the belt stops. Instantly. Press any console button, and you take control straight back."
+    },
+    {
+      "id": "apps",
+      "text": "Now it works with any FTMS training app, plus a custom phone controller and an Android app, showing speed, pace, incline, distance and time."
+    },
+    {
+      "id": "outro",
+      "text": "The Everlast XV9, now a smart treadmill — decoded and built with AI assistance. The firmware, wiring and apps are all on GitHub. Thanks for watching."
+    }
+  ]
+}

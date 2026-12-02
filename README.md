@@ -16,6 +16,7 @@ Turns an **Everlast XV9** treadmill (console PCB `SW-3010-REV1.0`) into a **Blue
 | [`firmware/uno-sniffer`](firmware/uno-sniffer) | Arduino Uno bench tool used to reverse-engineer the bus. Also a laptop "virtual console" |
 | [`firmware/cyd-scope`](firmware/cyd-scope) | ESP32 "Cheap Yellow Display" mini-oscilloscope for checking voltage, polarity and timing |
 | [`src/`](src) | React + Vite workbench: bench simulator, wiring diagrams, protocol lab, firmware notes |
+| [`video/`](video) | Animated 1080p YouTube explainer generator (Canvas + Puppeteer + ffmpeg + AI voice-over) |
 
 ---
 
@@ -126,6 +127,10 @@ npm run dev        # http://localhost:3000
 ## Roadmap
 
 - Structured running workouts: threshold-pace test, pace zones, and pace/incline interval control
+
+## Credits
+
+Protocol analysis, firmware, controller apps, and the explainer video were decoded and built with AI assistance.
 
 ## Disclaimer
 
