@@ -1,0 +1,27 @@
+{
+  "title": "Smart Treadmill Reel: Broken XV9 to Fire Tablet + BLE FTMS",
+  "voice": "Benjamin",
+  "padAfterSec": 0.4,
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "My Everlast XV9 treadmill's screen died — so instead of binning it, I turned it into a smart treadmill."
+    },
+    {
+      "id": "decode",
+      "text": "I probed the console cable with a tiny ESP32 scope and an Arduino Uno, and with AI helping analyse the captures, we cracked the custom pulse protocol."
+    },
+    {
+      "id": "bridge",
+      "text": "An ESP32-S3 sits in the middle. It rewrites speed and incline over Bluetooth FTMS, and still stops the belt instantly if you pull the safety key."
+    },
+    {
+      "id": "tablet",
+      "text": "I reused an old Amazon Fire tablet to replace the broken screen — adding live pace, heart rate, interval workouts, and YouTube with a floating HUD."
+    },
+    {
+      "id": "outro",
+      "text": "Broken treadmill to smart trainer, decoded and built with AI assistance. All the code and wiring are on GitHub."
+    }
+  ]
+}

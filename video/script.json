@@ -6,7 +6,7 @@
   "scenes": [
     {
       "id": "intro",
-      "text": "This is an Everlast XV9 treadmill. A strong motor and a motorised incline, but zero smart features. So I gave it a brain, and turned it into a Bluetooth smart treadmill that training apps can control."
+      "text": "This is an Everlast XV9 treadmill. A strong motor and a motorised incline, but the console screen was broken, so I couldn't see my speed or stats. Rather than scrap it, I decided to upgrade it — giving it a smart Bluetooth brain and a brand-new display."
     },
     {
       "id": "harness",
@@ -39,6 +39,10 @@
     {
       "id": "safety",
       "text": "Safety stays in charge. The bridge only sends a motor frame when it receives a real console frame. Pull the magnetic safety key, the console goes quiet, and the belt stops. Instantly. Press any console button, and you take control straight back."
+    },
+    {
+      "id": "tablet",
+      "text": "To replace the broken screen, I reused an old Amazon Fire tablet running a custom Android app. It shows live speed, pace, incline and heart rate, plus built-in interval programs, a pacer, workout history, and even a Media tab to watch YouTube with a floating HUD."
     },
     {
       "id": "apps",

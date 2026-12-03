@@ -322,9 +322,9 @@ function drawCaption(scene, lt) {
   txt(ch.text, W / 2, 995, { size: 40, align: 'center', weight: 600 });
 }
 const LABELS = {
-  intro: 'THE TREADMILL', harness: 'THE HARNESS', scope: 'STEP 1 · PROBE', decode: 'STEP 2 · DECODE',
+  intro: 'THE PROBLEM', harness: 'THE HARNESS', scope: 'STEP 1 · PROBE', decode: 'STEP 2 · DECODE',
   registers: 'STEP 2 · THE PROTOCOL', bridge: 'STEP 3 · THE BRIDGE', passthrough: 'MODE · PASS-THROUGH',
-  ble: 'MODE · BLUETOOTH FTMS', safety: 'SAFETY FIRST', apps: 'THE APPS', outro: 'SMART TREADMILL',
+  ble: 'MODE · BLUETOOTH FTMS', safety: 'SAFETY FIRST', tablet: 'FIRE TABLET UPGRADE', apps: 'THE APPS', outro: 'SMART TREADMILL',
 };
 function drawChrome(scene, idx, n, t, total) {
   const label = LABELS[scene.id] || '';
@@ -354,18 +354,28 @@ S.intro = (lt, d) => {
   txt('SMART TREADMILL', W / 2, 200, { size: 110, weight: 900, align: 'center', alpha: ep(lt, 0.2, 0.8), spacing: 6, glow: '#38bdf855', glowBlur: 30 });
   txt('Everlast XV9   →   Bluetooth FTMS', W / 2, 290, { size: 44, weight: 600, color: C.sky, align: 'center', alpha: ep(lt, 0.7, 0.8) });
   const brain = ep(f * d, d * 0.62, 0.8);
-  treadmill(860, 860, 1.0, { phase: lt * 6 / 3.6, screen: brain > 0.5 ? 'BLE' : '6.0', brain, consoleGlow: brain > 0.5 ? C.sky : undefined, alpha: ep(lt, 0.3, 0.8) });
-  const tags = [['Strong motor · 1–16 km/h', C.text, 0.18], ['Motorised incline · 0–12', C.text, 0.28], ['✕  No smart features', C.red, 0.4]];
+  const broken = brain < 0.5;
+  treadmill(860, 860, 1.0, { phase: lt * 6 / 3.6, screen: broken ? 'ERR' : 'BLE', brain, consoleGlow: broken ? C.red : C.sky, alpha: ep(lt, 0.3, 0.8) });
+  // cracked-screen overlay on the console before the upgrade
+  if (broken) {
+    ctx.save();
+    ctx.globalAlpha *= ep(lt, 0.5, 0.5) * (1 - brain * 2);
+    ctx.translate(1045, 510); ctx.rotate(-0.25);
+    line([[-65, -28], [-15, 4], [25, -18], [70, 22]], C.red, 4);
+    line([[-15, 4], [-30, 26]], C.red, 3);
+    ctx.restore();
+  }
+  const tags = [['Strong motor · 1–16 km/h', C.text, 0.16], ['Motorised incline · 0–12', C.text, 0.26], ['✕  Console screen broken', C.red, 0.38]];
   tags.forEach(([s, c, at], i) => {
-    const a = ep(lt, d * at, 0.5) * (1 - ep(lt, d * 0.6, 0.5));
-    chip(s, 1530, 470 + i * 90, { font: SANS, size: 30, color: c, stroke: c === C.red ? C.red : C.line, alpha: a });
+    const a = ep(lt, d * at, 0.5) * (1 - ep(lt, d * 0.58, 0.5));
+    chip(s, 1520, 470 + i * 90, { font: SANS, size: 30, color: c, stroke: c === C.red ? C.red : C.line, alpha: a });
   });
   if (brain > 0) {
-    btIcon(1530, 560, 1.4, C.sky, brain);
-    waves(1530, 560, lt, C.sky, brain);
-    waves(1530, 560, lt + 0.4, C.sky, brain, -1);
-    txt('+ ESP32-S3 brain', 1530, 680, { size: 38, weight: 800, align: 'center', alpha: brain });
-    txt('Bluetooth FTMS smart treadmill', 1530, 730, { size: 28, color: C.muted, align: 'center', alpha: brain });
+    btIcon(1520, 520, 1.3, C.sky, brain);
+    waves(1520, 520, lt, C.sky, brain);
+    waves(1520, 520, lt + 0.4, C.sky, brain, -1);
+    txt('+ ESP32-S3 brain', 1520, 640, { size: 38, weight: 800, align: 'center', alpha: brain });
+    txt('Bluetooth FTMS + new display', 1520, 690, { size: 28, color: C.muted, align: 'center', alpha: brain });
   }
 };
 
@@ -678,6 +688,113 @@ S.safety = (lt, d) => {
   }
 };
 
+S.tablet = (lt, d) => {
+  const ta = ep(lt, 0, 0.6);
+  const mediaMode = lt > d * 0.62;
+  // header comparison pill
+  chip('Broken XV9 screen   →   Amazon Fire Tablet', 560, 155, { font: SANS, size: 24, stroke: C.sky, color: '#e0f2fe', alpha: ep(lt, 0.2, 0.5) });
+
+  // Landscape Fire Tablet chassis
+  const tx = 110, ty = 210, tw = 900, th = 580;
+  ctx.save(); ctx.globalAlpha *= ta;
+  box(tx, ty, tw, th, { fill: '#09090b', stroke: '#3f4a6b', r: 30, lw: 4, glow: '#38bdf833', glowBlur: 35 });
+  rr(tx + 22, ty + 22, tw - 44, th - 44, 18); ctx.fillStyle = '#0c0f17'; ctx.fill();
+  ctx.beginPath(); ctx.arc(tx + 11, ty + th / 2, 5, 0, 7); ctx.fillStyle = '#334155'; ctx.fill();
+
+  const sx = tx + 22, sy = ty + 22, sw = tw - 44, sh = th - 44;
+  // Top status bar + 5 tabs
+  txt('XV9 TREADMILL', sx + 24, sy + 30, { size: 18, weight: 800, color: C.text });
+  chip('● BLE Connected', sx + sw - 115, sy + 30, { size: 13, font: SANS, stroke: C.grn, color: '#86efac', fill: '#102a1a', padX: 18 });
+  const tabs = ['RUN', 'PROGRAMS', 'PACER', 'HISTORY', 'MEDIA'];
+  const activeTab = mediaMode ? 4 : (lt > d * 0.42 ? 1 : 0);
+  tabs.forEach((tb, i) => {
+    const bx = sx + 20 + i * 164;
+    const act = i === activeTab;
+    box(bx, sy + 56, 154, 38, { fill: act ? '#102533' : '#141824', stroke: act ? C.sky : '#27272f', r: 10 });
+    txt(tb, bx + 77, sy + 75, { size: 14, weight: 800, align: 'center', color: act ? C.sky : C.muted });
+  });
+
+  if (!mediaMode) {
+    // Live telemetry HUD
+    box(sx + 20, sy + 112, 500, 230, { fill: '#141418', stroke: '#27272f', r: 16 });
+    txt('10.0', sx + 170, sy + 200, { size: 96, weight: 900, align: 'center', font: SANS });
+    txt('km/h', sx + 300, sy + 220, { size: 22, color: C.muted });
+    txt('PACE 6:00 /km   ·   INCLINE 3   ·   DIST 2.45 km', sx + 270, sy + 298, { size: 16, font: MONO, color: C.sky, align: 'center' });
+
+    // Heart rate card
+    const hrBeat = 1 + 0.14 * Math.pow(Math.max(0, Math.sin(lt * 7.5)), 6);
+    box(sx + 540, sy + 112, 296, 110, { fill: '#141418', stroke: '#7f1d1d', r: 16 });
+    txt('♥', sx + 585, sy + 167, { size: Math.round(38 * hrBeat), color: C.red, align: 'center' });
+    txt('148', sx + 665, sy + 158, { size: 48, weight: 900, align: 'center' });
+    txt('BPM', sx + 740, sy + 168, { size: 16, color: C.muted });
+
+    // Mini interval profile chart
+    box(sx + 540, sy + 234, 296, 108, { fill: '#141418', stroke: '#27272f', r: 16 });
+    txt('INTERVALS', sx + 560, sy + 256, { size: 12, weight: 800, color: C.muted });
+    const bars = [0.35, 0.55, 0.85, 0.45, 0.9, 0.45, 0.9, 0.35];
+    bars.forEach((bh, i) => {
+      const col = i < 4 ? C.sky : (bh > 0.7 ? C.amber : C.grn);
+      box(sx + 560 + i * 32, sy + 328 - bh * 58, 22, bh * 58, { fill: col, stroke: null, r: 4 });
+    });
+
+    // Bottom Start / Stop + presets
+    box(sx + 20, sy + 360, 500, 150, { fill: '#141418', stroke: '#27272f', r: 16 });
+    [4, 6, 8, 10, 12].forEach((v, i) => {
+      const act = v === 10;
+      box(sx + 38 + i * 94, sy + 380, 82, 48, { fill: act ? '#102533' : '#1e1e24', stroke: act ? C.sky : '#27272f', r: 10 });
+      txt(String(v), sx + 79 + i * 94, sy + 404, { size: 20, weight: 800, align: 'center', color: act ? '#e0f2fe' : C.text });
+    });
+    [0, 3, 6, 9, 12].forEach((v, i) => {
+      const act = v === 3;
+      box(sx + 38 + i * 94, sy + 442, 82, 48, { fill: act ? '#2c200c' : '#1e1e24', stroke: act ? C.amber : '#27272f', r: 10 });
+      txt(String(v), sx + 79 + i * 94, sy + 466, { size: 20, weight: 800, align: 'center', color: act ? '#fef3c7' : C.text });
+    });
+    box(sx + 540, sy + 360, 140, 150, { fill: '#102a1a', stroke: C.grn, r: 16 });
+    txt('START', sx + 610, sy + 435, { size: 22, weight: 900, color: '#bbf7d0', align: 'center' });
+    box(sx + 696, sy + 360, 140, 150, { fill: C.red, stroke: C.red, r: 16 });
+    txt('STOP', sx + 766, sy + 435, { size: 24, weight: 900, color: '#fff', align: 'center' });
+  } else {
+    // MEDIA tab: YouTube scenic run + Floating HUD bar!
+    box(sx + 20, sy + 112, sw - 40, sh - 132, { fill: '#0f172a', stroke: '#334155', r: 16 });
+    // scenic mountain silhouette inside player
+    ctx.save(); rr(sx + 20, sy + 112, sw - 40, sh - 132, 16); ctx.clip();
+    const g = ctx.createLinearGradient(0, sy + 112, 0, sy + sh); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g; ctx.fillRect(sx + 20, sy + 112, sw - 40, sh - 132);
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(sx + 20, sy + 420); ctx.lineTo(sx + 220, sy + 260); ctx.lineTo(sx + 440, sy + 370); ctx.lineTo(sx + 650, sy + 230); ctx.lineTo(sx + sw, sy + 420); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + 20, sy + sh); ctx.closePath(); ctx.fill();
+    // YouTube play badge
+    box(sx + sw / 2 - 44, sy + 300, 88, 60, { fill: '#ef4444', stroke: null, r: 14 });
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(sx + sw / 2 - 12, sy + 316); ctx.lineTo(sx + sw / 2 + 18, sy + 330); ctx.lineTo(sx + sw / 2 - 12, sy + 344); ctx.closePath(); ctx.fill();
+    txt('YouTube · Scenic Run', sx + sw / 2, sy + 392, { size: 22, weight: 700, align: 'center', color: '#e2e8f0' });
+    // Floating HUD bar overlaid at top of Media view
+    box(sx + 60, sy + 128, sw - 120, 62, { fill: '#09090be6', stroke: C.sky, r: 14, lw: 2 });
+    txt('FLOATING HUD', sx + 130, sy + 159, { size: 13, weight: 900, color: C.sky, align: 'center' });
+    txt('10.0 km/h  ·  6:00 /km  ·  INC 3  ·  ♥ 148', sx + 485, sy + 159, { size: 18, weight: 800, font: MONO, align: 'center' });
+    box(sx + sw - 165, sy + 140, 88, 38, { fill: C.red, stroke: null, r: 8 });
+    txt('STOP', sx + sw - 121, sy + 159, { size: 15, weight: 900, align: 'center' });
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Right-side feature callout list
+  const feats = [
+    ['Live Speed, Pace & Incline', C.sky, 0.14],
+    ['Bluetooth Heart Rate Monitor', C.red, 0.28],
+    ['Interval Programs & Pacer', C.amber, 0.42],
+    ['Workout History & Calories', C.grn, 0.54],
+    ['Media Tab + Floating HUD', C.violet, 0.66],
+  ];
+  feats.forEach(([label, col, at], i) => {
+    const a = ep(lt, d * at, 0.5);
+    if (a <= 0) return;
+    const y = 260 + i * 105;
+    box(1070, y, 710, 78, { fill: C.panel, stroke: col, r: 16, alpha: a });
+    ctx.save(); ctx.globalAlpha *= a;
+    ctx.beginPath(); ctx.arc(1112, y + 39, 10, 0, 7); ctx.fillStyle = col; ctx.fill();
+    txt(label, 1142, y + 40, { size: 30, weight: 700 });
+    ctx.restore();
+  });
+};
+
 S.apps = (lt, d) => {
   const st = { speed: 10, incline: 3, dist: 1.2 + lt * 10 / 3600, time: 444 + lt };
   const a1 = ep(lt, 0.1, 0.6), a2 = ep(lt, d * 0.22, 0.6), a3 = ep(lt, d * 0.08, 0.6);
@@ -710,6 +827,46 @@ S.outro = (lt, d) => {
   txt('Decoded & built with AI assistance', W / 2, 515, { size: 26, color: C.violet, align: 'center', alpha: ep(lt, d * 0.58, 0.6) });
 };
 
+function drawAvatar(t, lt, sc) {
+  const img = document.getElementById('avatarImg');
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const speaking = lt >= (sc.audioDelay ?? 0) && lt < (sc.audioDelay ?? 0) + (sc.audioDur ?? 0);
+  const cx = 1796, cy = 942, r = 80;
+  const pulse = speaking ? 0.5 + 0.5 * Math.sin(t * 14) : 0;
+  const bob = speaking ? Math.sin(t * 9) * 2.5 : Math.sin(t * 2.2) * 1.2;
+  const tilt = speaking ? Math.sin(t * 5.5) * 0.025 : 0;
+
+  ctx.save();
+  // Outer speaking glow ring
+  if (speaking) {
+    ctx.beginPath(); ctx.arc(cx, cy + bob, r + 8 + pulse * 5, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(245, 158, 11, ${0.35 + pulse * 0.45})`;
+    ctx.lineWidth = 4; ctx.stroke();
+  }
+  // Circular portrait
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy + bob, r, 0, Math.PI * 2); ctx.clip();
+  ctx.translate(cx, cy + bob); ctx.rotate(tilt);
+  ctx.drawImage(img, -r * 1.06, -r * 1.02, r * 2.12, r * 2.12);
+  ctx.restore();
+
+  // Crisp ring border
+  ctx.beginPath(); ctx.arc(cx, cy + bob, r, 0, Math.PI * 2);
+  ctx.strokeStyle = speaking ? C.amber : C.sky;
+  ctx.lineWidth = 4; ctx.stroke();
+
+  // Small voice-activity bars at bottom of badge when speaking
+  if (speaking) {
+    box(cx - 32, cy + r - 12, 64, 24, { fill: '#0b1020ee', stroke: C.amber, r: 12, lw: 1.5 });
+    for (let i = -2; i <= 2; i++) {
+      const h = 5 + 9 * Math.abs(Math.sin(t * 16 + i * 1.1));
+      ctx.fillStyle = C.amber;
+      ctx.fillRect(cx + i * 9 - 2, cy + r - h / 2, 4, h);
+    }
+  }
+  ctx.restore();
+}
+
 // ---------- timeline ----------
 let TL = null;
 window.setup = tl => { TL = tl; };
@@ -725,6 +882,7 @@ window.renderAt = t => {
   ctx.restore();
   drawChrome(sc, idx, TL.scenes.length, t, TL.total);
   drawCaption(sc, lt - (sc.audioDelay ?? 0));
+  drawAvatar(t, lt, sc);
   // scene transitions
   const fadeIn = 1 - ep(lt, 0, 0.35);
   const fadeOut = idx === TL.scenes.length - 1 ? ep(lt, sc.dur - 1.2, 1.2) : 0;
